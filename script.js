@@ -251,9 +251,10 @@ function computeLayout(off) {
     maxR: Math.max(34, Math.min(W * 0.22, treeH * 0.30)),
   };
 
-  const catS = clamp(Math.min(W, H) / 780, 0.62, 1.3);
+  // Кот на переднем плане, но не размером с дом: масштаб от меньшего края экрана
+  const catS = clamp(Math.min(W, H) / 1500, 0.38, 0.68);
   const cat = {
-    cx: W * (W > H ? 0.66 : 0.30) + off.x,
+    cx: W * (W > H ? 0.685 : 0.30) + off.x,
     // С учётом высоты пледа, чтобы кот целиком был над панелью задач
     baseY: bottomLine - 20 * catS + off.y,
     s: catS,
