@@ -88,6 +88,10 @@ const ui = {
 
 let W = 0;
 let H = 0;
+// Нижняя полоса экрана, занятая панелью задач Windows (в CSS-пикселях).
+// Реальное значение определяется в updateTaskbarInset(); 58 — запас на случай
+// скрытой (auto-hide) панели задач, когда availHeight равен полной высоте.
+let taskbarInset = 58;
 let skyGradient = null;
 let vignetteGradient = null;
 
@@ -234,9 +238,11 @@ function fgOffset() {
 
 function computeLayout(off) {
   const horizonY = H * 0.815;
+  // Линия над панелью задач: подарки, кот и ёлка стоят на снегу выше неё
+  const bottomLine = H - taskbarInset;
 
   const treeH = Math.min(H * 0.68, W * 1.3);
-  const treeBaseY = H * 0.985 + off.y;
+  const treeBaseY = bottomLine - 2 + off.y;
   const tree = {
     cx: W * 0.845 + off.x,
     baseY: treeBaseY,
@@ -248,35 +254,58 @@ function computeLayout(off) {
   const catS = clamp(Math.min(W, H) / 780, 0.62, 1.3);
   const cat = {
     cx: W * (W > H ? 0.66 : 0.30) + off.x,
-    baseY: H * 0.97 + off.y,
+    // С учётом высоты пледа, чтобы кот целиком был над панелью задач
+    baseY: bottomLine - 20 * catS + off.y,
     s: catS,
   };
 
   const cabinW = clamp(W * 0.165, 130, 300);
   const cabinH = cabinW * 0.66;
   const cabinBodyH = cabinH * 0.55;
+  const cabinBaseY = Math.min(H * 0.905, bottomLine - 6);
   const cabin = {
     x: W * 0.05 + off.x,
-    baseY: H * 0.905 + off.y,
+    baseY: cabinBaseY + off.y,
     w: cabinW,
     h: cabinH,
     bodyH: cabinBodyH,
     roofH: cabinH * 0.45,
     chimneyX: W * 0.05 + off.x + cabinW * 0.68,
-    chimneyY: H * 0.905 + off.y - cabinBodyH - cabinH * 0.45 * 0.62,
+    chimneyY: cabinBaseY + off.y - cabinBodyH - cabinH * 0.45 * 0.62,
   };
 
-  const lamp = { x: W * 0.415 + off.x, baseY: H * 0.945 + off.y, topY: H * 0.70 + off.y };
+  const lamp = { x: W * 0.415 + off.x, baseY: bottomLine - 12 + off.y, topY: H * 0.70 + off.y };
 
   return { horizonY, tree, cat, cabin, lamp };
 }
 
 /* ---------------- Resize ---------------- */
 
+// Панель задач снизу уменьшает рабочую область: availHeight меньше полной
+// высоты экрана ровно на высоту панели. Поднимаем над ней таймер, подарки,
+// кота и остальные элементы у нижнего края. Заодно выставляем CSS-переменную
+// --bottom-safe для DOM-элементов (табло, кнопки, подсказки).
+function updateTaskbarInset() {
+  let inset = 58;
+  const scr = window.screen;
+  if (scr && Number.isFinite(scr.height) && Number.isFinite(scr.availHeight)) {
+    const workBottom = (scr.availTop || 0) + scr.availHeight;
+    const screenBottom = (scr.top || 0) + scr.height;
+    const diff = screenBottom - workBottom;
+    if (diff > 0 && diff < 400) inset = diff;
+  }
+  taskbarInset = clamp(inset, 44, 180);
+  const rootStyle = document.documentElement && document.documentElement.style;
+  if (rootStyle && typeof rootStyle.setProperty === 'function') {
+    rootStyle.setProperty('--bottom-safe', (taskbarInset + 12) + 'px');
+  }
+}
+
 function resize() {
   const dpr = clamp(window.devicePixelRatio || 1, 1, 2);
   W = window.innerWidth;
   H = window.innerHeight;
+  updateTaskbarInset();
   canvas.width = Math.round(W * dpr);
   canvas.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
