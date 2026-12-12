@@ -813,6 +813,34 @@ function drawCabin(cabin) {
     ctx.stroke();
   }
 
+  // Фронтон — треугольная стена чердака под крышей.
+  // Без неё треугольник оставался прозрачным и сквозь него были видны дома сзади.
+  const gableApexY = peakY + roofH * 0.20;
+  ctx.fillStyle = '#43301f';
+  ctx.beginPath();
+  ctx.moveTo(x, eaveY + 2);
+  ctx.lineTo(x + w / 2, gableApexY);
+  ctx.lineTo(x + w, eaveY + 2);
+  ctx.closePath();
+  ctx.fill();
+  // Вертикальные доски фронтона
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x, eaveY + 2);
+  ctx.lineTo(x + w / 2, gableApexY);
+  ctx.lineTo(x + w, eaveY + 2);
+  ctx.closePath();
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(28,18,10,0.45)';
+  ctx.lineWidth = 1.5;
+  for (const f of [0.2, 0.35, 0.5, 0.65, 0.8]) {
+    ctx.beginPath();
+    ctx.moveTo(x + w * f, gableApexY);
+    ctx.lineTo(x + w * f, eaveY + 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+
   // Крыша
   ctx.fillStyle = '#33231a';
   ctx.beginPath();
@@ -833,6 +861,34 @@ function drawCabin(cabin) {
   ctx.moveTo(x - w * 0.06, eaveY + roofH * 0.03);
   ctx.lineTo(x + w / 2, peakY + roofH * 0.05);
   ctx.lineTo(x + w * 1.06, eaveY + roofH * 0.03);
+  ctx.stroke();
+
+  // Круглое чердачное окно в фронтоне
+  const atticX = x + w / 2;
+  const atticY = eaveY - roofH * 0.36;
+  const atticR = Math.max(7, w * 0.055);
+  const atticGlow = ctx.createRadialGradient(atticX, atticY, 2, atticX, atticY, atticR * 2.6);
+  atticGlow.addColorStop(0, 'rgba(255,196,107,0.35)');
+  atticGlow.addColorStop(1, 'rgba(255,196,107,0)');
+  ctx.fillStyle = atticGlow;
+  ctx.beginPath();
+  ctx.arc(atticX, atticY, atticR * 2.6, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = '#ffcf8a';
+  ctx.beginPath();
+  ctx.arc(atticX, atticY, atticR, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = '#2e1f14';
+  ctx.lineWidth = Math.max(2, atticR * 0.18);
+  ctx.beginPath();
+  ctx.arc(atticX, atticY, atticR, 0, TAU);
+  ctx.stroke();
+  ctx.lineWidth = Math.max(1.2, atticR * 0.12);
+  ctx.beginPath();
+  ctx.moveTo(atticX - atticR, atticY);
+  ctx.lineTo(atticX + atticR, atticY);
+  ctx.moveTo(atticX, atticY - atticR);
+  ctx.lineTo(atticX, atticY + atticR);
   ctx.stroke();
 
   // Сосульки
