@@ -1,0 +1,45 @@
+{
+  "snowIntensity": {
+    "max": 100,
+    "min": 0,
+    "step": 1,
+    "text": "Интенсивность снега",
+    "type": "slider",
+    "help": "Сколько снежинок падает на экране",
+    "value": 60
+  },
+  "garlandBrightness": {
+    "max": 100,
+    "min": 0,
+    "step": 1,
+    "text": "Яркость гирлянды",
+    "type": "slider",
+    "help": "Яркость лампочек на ёлке и гирлянды сверху",
+    "value": 85
+  },
+  "parallaxEnabled": {
+    "type": "checkbox",
+    "value": true,
+    "text": "Параллакс от мыши"
+  },
+  "showCat": {
+    "type": "checkbox",
+    "value": true,
+    "text": "Спящий кот у ёлки"
+  },
+  "showCountdown": {
+    "type": "checkbox",
+    "value": true,
+    "text": "Обратный отсчёт до Нового года"
+  },
+  "autoFireworks": {
+    "type": "checkbox",
+    "value": true,
+    "text": "Редкие фейерверки в небе"
+  },
+  "fireworkNow": {
+    "type": "button",
+    "value": "Запуск",
+    "text": "Запустить фейерверк"
+  }
+}
