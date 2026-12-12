@@ -32,7 +32,8 @@ body {
 .countdown {
   position: fixed;
   left: 50%;
-  bottom: 22px;
+  /* Над панелью задач Windows: --bottom-safe выставляет script.js по screen.availHeight */
+  bottom: var(--bottom-safe, 70px);
   transform: translateX(-50%);
   display: flex;
   align-items: baseline;
@@ -86,7 +87,7 @@ body {
 .hint {
   position: fixed;
   left: 50%;
-  bottom: 76px;
+  bottom: calc(var(--bottom-safe, 70px) + 58px);
   transform: translateX(-50%);
   padding: 8px 18px;
   border-radius: 999px;
@@ -109,7 +110,7 @@ body {
 .panel-toggle {
   position: fixed;
   right: 16px;
-  bottom: 16px;
+  bottom: var(--bottom-safe, 70px);
   width: 38px;
   height: 38px;
   border-radius: 50%;
@@ -136,7 +137,7 @@ body {
 .panel {
   position: fixed;
   right: 16px;
-  bottom: 64px;
+  bottom: calc(var(--bottom-safe, 70px) + 48px);
   width: 280px;
   padding: 18px 20px;
   border-radius: 16px;
@@ -215,7 +216,7 @@ body {
 
 @media (max-width: 640px) {
   .countdown {
-    bottom: 14px;
+    bottom: var(--bottom-safe, 70px);
     padding: 8px 16px;
   }
   .countdown-label { display: none; }
